@@ -211,8 +211,7 @@ async function runTool(name,a){
     if(name==='youtube_search'){
       const url='https://www.youtube.com/results?search_query='+encodeURIComponent(a.query);
       acts.push({label:'▶ افتح يوتيوب: '+a.query,url});
-      let top=''; try{ top=(await jina(url)).slice(0,2500) }catch(e){}
-      return {result:'Button shown to user. Top results text: '+top};
+      return {result:'YouTube button shown to the user; they tap it to open the results in the YouTube app.'};
     }
     if(name==='open_link'){ acts.push({label:a.label,url:a.url}); return {result:'button shown'} }
     if(name==='whatsapp_message'){ acts.push({label:'💬 افتح واتساب',url:'https://wa.me/'+(a.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(a.text)}); return {result:'button shown; user must press send'} }
