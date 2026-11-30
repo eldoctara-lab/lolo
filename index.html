@@ -68,7 +68,7 @@ small{color:#9a9ab5}
 <img src="icon.svg" alt="">
 <h2>أهلاً يا دكتور، أنا لولو</h2>
 <div>مساعدتك الشخصية. ادخل بحساب جوجل وكل بياناتك بتتحفظ في حسابك إنت.</div>
-<button class="big" id="gbtn">الدخول بحساب جوجل</button>
+<div id="gbtn"></div>
 <small id="lerr"></small>
 </div>
 
@@ -90,6 +90,7 @@ small{color:#9a9ab5}
 <div id="list"></div>
 </div>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -104,11 +105,17 @@ const MODELS=()=>[cfg.model||'gemini-3.5-flash','gemini-3.1-flash-lite','gemini-
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- auth ----------
-$('gbtn').onclick=async()=>{
-  $('lerr').textContent='';
-  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
-  catch(e){ $('lerr').textContent='مشكلة في الدخول: '+(e.code||e.message) }
-};
+const CLIENT_ID='755573655811-gibpv2cenequb9hrknc47k4alcues335.apps.googleusercontent.com';
+function initGIS(){
+  if(!window.google||!google.accounts){ setTimeout(initGIS,300); return }
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:async r=>{
+    $('lerr').textContent='';
+    try{ await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential)) }
+    catch(e){ $('lerr').textContent='مشكلة في الدخول: '+(e.code||e.message) }
+  }});
+  google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'ar'});
+}
+initGIS();
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
   user=u;
